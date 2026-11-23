@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiempos Muertos · Aserradero Quirihue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1318; --bg2:#0e1a21; --panel:#122029; --panel2:#16283299; --line:#1f3541; --line2:#2a4552;
+  --ink:#e9f1f4; --ink2:#9fb3bd; --ink3:#6c8590;
+  --teal:#1b6584; --teal2:#2386ad; --orange:#ff8a3d;
+  --ok:#39ff88; --ok-d:#1fc767; --viol:#b04dff; --red:#ff3b4e; --amber:#ffc542;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;min-height:100%}
+body{background:radial-gradient(1200px 600px at 80% -10%,#123447 0%,transparent 60%),radial-gradient(900px 500px at -10% 20%,#0f2b25 0%,transparent 55%),var(--bg)}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1600px;margin:0 auto;padding:18px 24px 40px}
+
+/* ---------- Header ---------- */
+header{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.brand .k{font:600 12px 'Barlow Condensed';letter-spacing:.22em;color:var(--orange);text-transform:uppercase}
+.brand h1{font:800 26px/1.1 Barlow;letter-spacing:-.01em}
+.brand h1 span{color:var(--ok)}
+.hsp{flex:1}
+.datebox{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.datebox button{background:none;border:0;color:var(--ink2);font-size:18px;width:34px;height:34px;border-radius:9px}
+.datebox button:hover{background:#ffffff10;color:var(--ink)}
+.datebox input{background:none;border:0;color:var(--ink);font:600 15px Barlow;color-scheme:dark;padding:0 6px}
+.datebox .hoy{font:600 13px Barlow;width:auto;padding:0 12px;color:var(--ok)}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:500 13px Barlow;color:var(--ink2);white-space:nowrap}
+.pill b{color:var(--ink);font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.warn{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.dot.bad{background:var(--red);box-shadow:0 0 10px var(--red)}
+.clock{font:700 22px 'Barlow Condensed';letter-spacing:.04em;color:var(--ink)}
+.btn{background:var(--panel);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:9px 14px;font:600 13px Barlow;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--teal2);background:#16303c}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;letter-spacing:.06em}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.go{background:var(--ok-d);border-color:var(--ok-d);color:#04210f}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:linear-gradient(180deg,#152731,#0f1e26);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 14px;position:relative;overflow:hidden;min-height:132px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--teal2))}
+.kpi .lb{font:600 12px 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font:800 40px/1.05 Barlow;margin-top:8px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .v small{font:600 15px Barlow;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.kpi .s{font:500 13px Barlow;color:var(--ink3);margin-top:4px}
+.kpi .s b{color:var(--ink2)}
+.kpi .bar{height:5px;border-radius:3px;background:#ffffff12;margin-top:10px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--c,var(--teal2));border-radius:3px;transition:width .6s}
+.kpi.tm{--c:var(--red)} .kpi.tm .v{color:#ff7482}
+.kpi.ef{--c:var(--ok)} .kpi.ef .v{color:var(--ok)}
+.kpi.fu .v{color:var(--c)}
+.kpi.dt{--c:var(--viol)}
+.kpi.pr{--c:var(--orange)} .kpi.pr .v{color:var(--orange)}
+.badge-red{display:inline-block;background:#ff3b4e22;color:#ff7482;border:1px solid #ff3b4e55;border-radius:999px;padding:1px 8px;font:600 11px Barlow;margin-left:4px}
+
+/* ---------- Card ---------- */
+.card{background:linear-gradient(180deg,#132430,#0f1d25);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px}
+.card-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.card-h h2{font:700 18px Barlow}
+.card-h .sub{font:500 13px Barlow;color:var(--ink3)}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{background:none;border:0;color:var(--ink2);font:600 13px Barlow;padding:7px 14px;border-radius:8px}
+.seg button.on{background:var(--teal);color:#fff}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:500 12.5px Barlow;color:var(--ink2)}
+.legend i{display:inline-block;width:16px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ---------- Timeline ---------- */
+.tl{position:relative;padding-top:26px;user-select:none}
+.tl-ticks{position:absolute;left:0;right:0;top:0;height:22px}
+.tl-ticks span{position:absolute;transform:translateX(-50%);font:600 12.5px 'Barlow Condensed';color:var(--ink2);letter-spacing:.04em}
+.tl-track{position:relative;height:74px;background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 100%);border-radius:10px;border:1px solid var(--line);overflow:hidden;background-color:#0b161c}
+.tl-grid{position:absolute;top:0;bottom:0;width:1px;background:#ffffff10}
+.seg-ok{position:absolute;top:10px;bottom:10px;background:linear-gradient(180deg,#5bffa0,#20d870);box-shadow:0 0 14px #39ff8855, inset 0 1px 0 #ffffff55;border-radius:3px}
+.seg-tm{position:absolute;top:4px;bottom:4px;border-radius:4px;cursor:pointer;min-width:3px;transition:transform .15s, filter .15s}
+.seg-tm:hover{transform:scaleY(1.06);filter:brightness(1.2);z-index:3}
+.seg-tm.as{background:linear-gradient(180deg,#c77bff,#8c2fe0);box-shadow:0 0 12px #b04dff66}
+.seg-tm.na{background:linear-gradient(180deg,#ff6372,#e01c31);box-shadow:0 0 14px #ff3b4e88}
+.seg-tm.na.open{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{filter:brightness(1.45);box-shadow:0 0 24px #ff3b4ecc}}
+.seg-lunch{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#ffffff0c 0 6px,transparent 6px 12px);border-left:1px dashed #ffffff22;border-right:1px dashed #ffffff22;display:grid;place-items:center;font:600 11px 'Barlow Condensed';letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
+.seg-fut{position:absolute;top:10px;bottom:10px;background:#ffffff06;border:1px dashed #ffffff14;border-radius:3px}
+.now{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--orange);box-shadow:0 0 10px var(--orange);z-index:4}
+.now b{position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:var(--orange);color:#1b0c00;font:700 11px Barlow;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.tl-empty{display:grid;place-items:center;height:74px;color:var(--ink3);font:500 14px Barlow}
+.tip{position:fixed;z-index:60;pointer-events:none;background:#0b1419f2;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:500 13px Barlow;color:var(--ink);box-shadow:0 10px 30px #0009;max-width:300px;display:none}
+.tip b{font-weight:700}
+.tip .m{font:800 20px Barlow}
+.tip .o{color:var(--ink2);font-size:12px;margin-top:2px}
+
+/* ---------- Causas (tags) ---------- */
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tag{position:relative;border-radius:18px;padding:16px 18px 14px;background:linear-gradient(160deg,#1b6584,#134a62 70%);border:1px solid #2a7da0;box-shadow:0 8px 24px #0006;overflow:hidden;display:flex;flex-direction:column;min-height:170px}
+.tag::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#ffffff08}
+.tag .mins{font:800 34px/1 Barlow;color:var(--orange);letter-spacing:-.02em}
+.tag .mins small{font:700 15px Barlow;margin-left:3px}
+.tag .pct{position:absolute;right:16px;top:18px;font:700 13px 'Barlow Condensed';color:#d8eef7;letter-spacing:.06em}
+.tag .maq{font:700 15px Barlow;color:#fff;margin-top:10px}
+.tag .cau{font:500 14.5px/1.3 Barlow;color:#ffc9a3;margin-top:2px;flex:1}
+.tag .ori{display:inline-block;align-self:flex-start;margin-top:8px;font:700 10.5px 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:#00000033;color:var(--oc,#fff);border:1px solid color-mix(in srgb,var(--oc,#fff) 50%,transparent)}
+.tag .ft{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff1f;font:600 13px Barlow;color:#d8eef7}
+.tag .ev{display:flex;align-items:center;gap:6px}
+.tag .ev b{font:800 18px Barlow;color:#fff}
+.tag .meter{height:4px;background:#00000040;border-radius:2px;margin-top:10px;overflow:hidden}
+.tag .meter i{display:block;height:100%;background:var(--orange)}
+.tag.pend{background:linear-gradient(160deg,#5a1520,#3a0d14);border-color:#ff3b4e88}
+.tag.pend .mins{color:#ff7482}
+.tag.pend .cau{color:#ffb3ba}
+.empty{color:var(--ink3);font:500 14px Barlow;padding:18px 4px}
+
+/* ---------- Tabla ---------- */
+table{width:100%;border-collapse:collapse;font:500 13.5px Barlow}
+th{text-align:left;font:600 11.5px 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #ffffff0a;color:var(--ink)}
+td.num{font-variant-numeric:tabular-nums}
+tr:hover td{background:#ffffff05}
+.st{display:inline-flex;align-items:center;gap:6px;font:600 12px Barlow}
+.st i{width:8px;height:8px;border-radius:50%}
+.lnk{background:none;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:5px 10px;font:600 12px Barlow}
+.lnk.red{border-color:#ff3b4e88;color:#ff7482}
+.lnk:hover{background:#ffffff0d}
+details.more summary{cursor:pointer;color:var(--ink2);font:600 13px Barlow;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+
+/* ---------- Toast nueva detención ---------- */
+.alerta{position:fixed;right:22px;bottom:22px;z-index:40;width:360px;border-radius:18px;padding:18px 18px 16px;background:linear-gradient(160deg,#3a0d14,#22080d);border:1px solid #ff3b4e;box-shadow:0 0 0 4px #ff3b4e22,0 20px 50px #000a;display:none;animation:in .35s ease}
+.alerta.show{display:block}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.alerta .h{display:flex;align-items:center;gap:10px;font:700 12px 'Barlow Condensed';letter-spacing:.18em;text-transform:uppercase;color:#ff9aa4}
+.alerta .h .dot{background:var(--red);box-shadow:0 0 12px var(--red);animation:pulse 1.2s infinite}
+.alerta .t{font:800 30px Barlow;margin-top:6px}
+.alerta .t small{font:600 14px Barlow;color:#ffb3ba;margin-left:6px}
+.alerta .d{font:500 14px Barlow;color:#ffc9cf;margin-top:2px}
+.alerta .a{display:flex;gap:10px;margin-top:14px}
+.alerta .a .btn.primary{flex:1;justify-content:center;padding:12px;font-size:14px}
+.alerta .q{font:500 12px Barlow;color:#ff9aa4;margin-top:10px}
+
+/* ---------- Modal asignación ---------- */
+.ov{position:fixed;inset:0;background:#02070acc;backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:2vh 2vw}
+.ov.show{display:flex}
+.modal{width:min(1500px,96vw);height:min(900px,94vh);background:var(--bg2);border:1px solid var(--line2);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1fr 380px;box-shadow:0 30px 80px #000c}
+.mleft{position:relative;background:#9fc3df}
+.mleft iframe{width:100%;height:100%;border:0;display:block}
+.mchips{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:8px;z-index:3;max-width:330px}
+.chip{display:flex;align-items:center;gap:8px;background:#ffffffeb;color:#14201a;border:0;border-radius:999px;padding:9px 14px 9px 10px;font:700 13.5px Barlow;box-shadow:0 4px 16px #0003;text-align:left}
+.chip .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#1f7a4d;color:#fff;font:700 12px Barlow;flex:none}
+.chip.gen .n{background:var(--orange)}
+.chip.on{background:#1f7a4d;color:#fff}
+.chip.on .n{background:#fff;color:#1f7a4d}
+.chip:hover{transform:translateY(-1px)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip.sm{padding:6px 11px;font:600 12px Barlow;background:#ffffffd9}
+.chip.sm.on{background:#1f7a4d;color:#fff}
+.mlbl{font:700 10.5px 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:#14201a;background:#ffffffb3;border-radius:6px;padding:2px 8px;align-self:flex-start}
+.mright{display:flex;flex-direction:column;border-left:1px solid var(--line);min-height:0}
+.mhead{padding:18px 20px 14px;border-bottom:1px solid var(--line);position:relative}
+.mhead .k{font:700 11px 'Barlow Condensed';letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.mhead .t{font:800 26px Barlow;margin-top:2px}
+.mhead .t small{font:600 14px Barlow;color:var(--ink2);margin-left:8px}
+.mhead .x{position:absolute;right:14px;top:14px;background:none;border:0;color:var(--ink2);font-size:22px;width:36px;height:36px;border-radius:10px}
+.mhead .x:hover{background:#ffffff10;color:#fff}
+.msel{padding:14px 20px;border-bottom:1px solid var(--line)}
+.msel .k{font:700 11px 'Barlow Condensed';letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.msel .m{font:700 17px Barlow;margin-top:3px;color:var(--ok)}
+.msel .m.none{color:var(--ink3);font-weight:500;font-size:14px}
+.msel select{width:100%;margin-top:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font:500 13px Barlow}
+.mlist{flex:1;overflow:auto;padding:10px 14px 14px}
+.og{font:700 11px 'Barlow Condensed';letter-spacing:.18em;text-transform:uppercase;margin:12px 6px 6px;display:flex;align-items:center;gap:8px}
+.og::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--oc)}
+.cz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:11px 12px;margin-bottom:6px;font:600 14px Barlow}
+.cz:hover{border-color:var(--teal2)}
+.cz .r{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.cz.on{border-color:var(--ok);background:#0f2a1d}
+.cz.on .r{border-color:var(--ok);background:radial-gradient(circle,var(--ok) 45%,transparent 50%)}
+.mfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
+.mfoot .btn{flex:1;justify-content:center;padding:12px}
+.mfoot .btn.go:disabled{opacity:.35;cursor:not-allowed}
+.hint{padding:30px 10px;text-align:center;color:var(--ink3);font:500 14px/1.5 Barlow}
+.hint b{color:var(--ink2)}
+
+/* ---------- Export modal ---------- */
+.mini{width:min(440px,94vw);background:var(--bg2);border:1px solid var(--line2);border-radius:18px;padding:20px 22px;box-shadow:0 30px 80px #000c}
+.mini h3{font:800 20px Barlow}
+.mini p{color:var(--ink2);font:500 13.5px Barlow;margin-top:4px}
+.mini label{display:block;font:600 11px 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);margin-top:14px}
+.mini input{width:100%;margin-top:5px;background:var(--panel);border:1px solid var(--line2);border-radius:9px;color:var(--ink);padding:9px 10px;font:500 14px Barlow;color-scheme:dark}
+.mini .row{display:flex;gap:10px}
+.mini .row>div{flex:1}
+.mini .a{display:flex;gap:10px;margin-top:18px}
+.mini .a .btn{flex:1;justify-content:center}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok-d);color:#04210f;font:700 14px Barlow;padding:11px 18px;border-radius:12px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.toast.err{background:var(--red);color:#fff}
+.foot{color:var(--ink3);font:500 12px Barlow;text-align:center;margin-top:10px}
+
+@media (max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.modal{grid-template-columns:1fr;grid-template-rows:55% 45%}.mright{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:30px}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="k">Concón Maderas Impregnadas · Aserradero Quirihue</div>
+      <h1>Control de <span>Tiempos Muertos</span></h1>
+    </div>
+    <div class="hsp"></div>
+    <div class="datebox">
+      <button id="dPrev" title="Día anterior">‹</button>
+      <input type="date" id="dFecha">
+      <button id="dNext" title="Día siguiente">›</button>
+      <button class="hoy" id="dHoy">Hoy</button>
+    </div>
+    <div class="pill" id="syncPill"><span class="dot" id="syncDot"></span><span id="syncTxt">Conectando…</span></div>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lb">Minutos transcurridos</div><div class="v" id="kTr">–</div><div class="s" id="kTrS">&nbsp;</div><div class="bar"><i id="kTrB" style="width:0"></i></div></div>
+    <div class="kpi tm"><div class="lb">Minutos TM</div><div class="v" id="kTm">–</div><div class="s" id="kTmS">&nbsp;</div><div class="bar"><i id="kTmB" style="width:0"></i></div></div>
+    <div class="kpi ef"><div class="lb">Tiempo efectivo trabajado</div><div class="v" id="kEf">–</div><div class="s" id="kEfS">&nbsp;</div><div class="bar"><i id="kEfB" style="width:0"></i></div></div>
+    <div class="kpi fu" id="kFuCard"><div class="lb">Factor de uso</div><div class="v" id="kFu">–</div><div class="s">Min. trabajados / min. transcurridos</div><div class="bar"><i id="kFuB" style="width:0"></i></div></div>
+    <div class="kpi dt"><div class="lb">Cantidad de detenciones</div><div class="v" id="kDt">–</div><div class="s" id="kDtS">&nbsp;</div></div>
+    <div class="kpi pr"><div class="lb">Productividad real</div><div class="v" id="kPr">–</div><div class="s" id="kPrS">&nbsp;</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <h2>Línea de tiempo del turno</h2>
+      <span class="sub" id="tlSub"></span>
+      <div class="hsp"></div>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i>Operación normal</span>
+        <span><i style="background:var(--viol)"></i>TM con causa</span>
+        <span><i style="background:var(--red)"></i>TM sin causa</span>
+        <span><i style="background:repeating-linear-gradient(135deg,#ffffff30 0 3px,transparent 3px 6px)"></i>Colación</span>
+      </div>
+      <div class="seg" id="rango">
+        <button data-r="full" class="on">Jornada completa</button>
+        <button data-r="am">Mañana</button>
+        <button data-r="pm">Tarde</button>
+      </div>
+    </div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <h2>Principales tiempos muertos</h2>
+      <span class="sub">Minutos acumulados por máquina y causa en el turno</span>
+      <div class="hsp"></div>
+      <button class="btn" id="bExport">⬇ Descargar base de TM</button>
+    </div>
+    <div class="tags" id="tags"></div>
+  </section>
+
+  <section class="card">
+    <details class="more" id="detTabla">
+      <summary>▸ Detalle de detenciones del día (<span id="nDet">0</span>)</summary>
+      <div style="overflow:auto;margin-top:12px">
+        <table>
+          <thead><tr><th>Inicio</th><th>Fin</th><th>Minutos</th><th>Origen</th><th>Máquina</th><th>Causa</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  <div class="foot">Tiempo muerto = sin paso de rollizos por más de <span id="fUmbral">2</span> min dentro del horario de turno · Fuente: plataforma volumétrica C4I · Actualización cada 5 min</div>
+</div>
+
+<!-- Mini ventana: nueva detención -->
+<div class="alerta" id="alerta">
+  <div class="h"><span class="dot"></span>Detención detectada</div>
+  <div class="t" id="alT">–</div>
+  <div class="d" id="alD">–</div>
+  <div class="a">
+    <button class="btn primary" id="alAsignar">ASIGNAR CAUSA</button>
+    <button class="btn" id="alLuego">Más tarde</button>
+  </div>
+  <div class="q" id="alQ"></div>
+</div>
+
+<!-- Modal asignación con layout 3D -->
+<div class="ov" id="ovAsig">
+  <div class="modal">
+    <div class="mleft">
+      <iframe id="layoutFrame" title="Layout 3D del aserradero" src="about:blank"></iframe>
+      <div class="mchips">
+        <button class="chip gen" id="chipGen"><span class="n">★</span>Causas generales · toda la línea</button>
+        <span class="mlbl" id="otrosLbl">Equipos fuera del layout</span>
+        <div class="chip-row" id="chipsOtros"></div>
+      </div>
+    </div>
+    <div class="mright">
+      <div class="mhead">
+        <div class="k">Imputar tiempo muerto</div>
+        <div class="t" id="mT">–</div>
+        <button class="x" id="mClose" aria-label="Cerrar">×</button>
+      </div>
+      <div class="msel">
+        <div class="k">Máquina seleccionada</div>
+        <div class="m none" id="mMaq">Haz clic en una máquina del layout</div>
+        <select id="mSelect"><option value="">… o elige de la lista</option></select>
+      </div>
+      <div class="mlist" id="mList"><div class="hint">Selecciona en el layout 3D la máquina donde ocurrió la detención.<br>Se mostrarán solo las causas que aplican a esa máquina según la <b>Matriz de Causas</b>.</div></div>
+      <div class="mfoot">
+        <button class="btn" id="mQuitar" style="display:none">Quitar causa</button>
+        <button class="btn go" id="mGuardar" disabled>Guardar causa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal exportar -->
+<div class="ov" id="ovExp">
+  <div class="mini">
+    <h3>Descargar base de tiempos muertos</h3>
+    <p>Archivo CSV (abre en Excel) con fecha, hora, minutos, origen, máquina y causa de cada detención.</p>
+    <div class="row">
+      <div><label>Desde</label><input type="date" id="exDesde"></div>
+      <div><label>Hasta</label><input type="date" id="exHasta"></div>
+    </div>
+    <div class="a"><button class="btn" id="exCancel">Cancelar</button><button class="btn go" id="exGo">Descargar</button></div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const SB_URL = "https://lcsuqxnforcsredqffrb.supabase.co";
+const SB_KEY = "sb_publishable_vyL16T21XXlPwZ0CyFjW-w_Pn8g9mke";
+const TZ = "America/Santiago";
+const REFRESCO_MS = 30000;
+const ORIGEN_COLOR = {"Eléctrico":"#ffd23f","Mecánico":"#4dc3ff","Operacional":"#ff8a3d","Propio del proceso":"#8ee07a","Externo":"#c9a0ff"};
+
+/* ================= STATE ================= */
+const S = { fecha:null, dia:null, cat:null, rango:"full", vistos:new Set(), pospuestos:new Set(), asig:null, selMaq:null, selCausa:null };
+
+/* ================= HELPERS ================= */
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"Content-Type":"application/json", apikey:SB_KEY, Authorization:`Bearer ${SB_KEY}`}, body:JSON.stringify(body||{})});
+  if(!r.ok){ let m=`Error ${r.status}`; try{ const j=await r.json(); m=j.message||m; }catch(e){} throw new Error(m); }
+  return r.json();
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hhmm = d => new Date(d).toLocaleTimeString("es-CL",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false});
+const hhmmss = d => new Date(d).toLocaleTimeString("es-CL",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+const fmt = (n,d=0) => Number(n).toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d});
+const hoyStr = () => new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date());
+function addDays(s,n){ const d=new Date(s+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function toast(m,err){ const t=$("toast"); t.textContent=m; t.className="toast show"+(err?" err":""); clearTimeout(t._h); t._h=setTimeout(()=>t.className="toast",2800); }
+try{ JSON.parse(localStorage.getItem("tm_pospuestos")||"[]").forEach(i=>S.pospuestos.add(i)); }catch(e){}
+function guardarPospuestos(){ try{ localStorage.setItem("tm_pospuestos", JSON.stringify([...S.pospuestos].slice(-200))); }catch(e){} }
+
+/* ================= CÁLCULOS ================= */
+function calc(){
+  const d = S.dia; if(!d) return null;
+  const ahora = new Date(d.ahora).getTime();
+  const okSync = d.sync && d.sync.ultimo_ok ? new Date(d.sync.ultimo_ok).getTime() : null;
+  const ventanas = d.ventanas.map(w=>({ini:new Date(w.ini).getTime(), fin:new Date(w.fin).getTime()}));
+  const total = ventanas.reduce((a,w)=>a+(w.fin-w.ini),0)/60000;
+  // Corte de datos: hasta donde la información está completa
+  const corte = Math.min(okSync ?? ahora, ahora);
+  const trans = ventanas.reduce((a,w)=>a+Math.max(0, Math.min(w.fin,corte)-w.ini),0)/60000;
+  const dets = d.detenciones.map(x=>({...x, i:new Date(x.inicio).getTime(), f:new Date(x.fin).getTime(), min:Number(x.minutos)}));
+  const tm = dets.reduce((a,x)=>a+x.min,0);
+  const ef = Math.max(0, trans - tm);
+  const fu = trans>0 ? ef/trans : null;
+  const sinCausa = dets.filter(x=>!x.causa_id);
+  const prod = ef>0 ? d.rollizos_turno/ef : null;
+  return {ventanas,total,corte,trans,tm,ef,fu,dets,sinCausa,prod,ahora};
+}
+
+/* ================= RENDER KPIs ================= */
+function renderKpis(c){
+  if(!c.ventanas.length){
+    ["kTr","kTm","kEf","kFu","kDt","kPr"].forEach(id=>$(id).textContent="–");
+    $("kTrS").textContent="Sin turno programado este día"; ["kTmS","kEfS","kDtS","kPrS"].forEach(id=>$(id).innerHTML="&nbsp;");
+    ["kTrB","kTmB","kEfB","kFuB"].forEach(id=>$(id).style.width="0");
+    return;
+  }
+  $("kTr").innerHTML = `${fmt(c.trans)}<small>min</small>`;
+  $("kTrS").innerHTML = `de <b>${fmt(c.total)}</b> min de jornada · corte ${hhmm(c.corte)}`;
+  $("kTrB").style.width = `${Math.min(100,c.trans/c.total*100)}%`;
+  $("kTm").innerHTML = `${fmt(c.tm,1)}<small>min</small>`;
+  $("kTmS").innerHTML = c.trans>0 ? `<b>${fmt(c.tm/c.trans*100,1)}%</b> del tiempo transcurrido` : "&nbsp;";
+  $("kTmB").style.width = c.trans>0 ? `${Math.min(100,c.tm/c.trans*100)}%` : "0";
+  $("kEf").innerHTML = `${fmt(c.ef,1)}<small>min</small>`;
+  $("kEfS").innerHTML = `${fmt(c.ef/60,1)} horas efectivas`;
+  $("kEfB").style.width = c.trans>0 ? `${c.ef/c.trans*100}%` : "0";
+  const fu = c.fu==null?null:c.fu*100;
+  $("kFu").innerHTML = fu==null ? "–" : `${fmt(fu,1)}<small>%</small>`;
+  const col = fu==null ? "var(--teal2)" : fu>=85 ? "var(--ok)" : fu>=70 ? "var(--amber)" : "var(--red)";
+  $("kFuCard").style.setProperty("--c", col);
+  $("kFuB").style.width = `${fu??0}%`;
+  $("kDt").textContent = c.dets.length;
+  const largas = c.dets.length ? Math.max(...c.dets.map(x=>x.min)) : 0;
+  $("kDtS").innerHTML = (c.sinCausa.length ? `<span class="badge-red">${c.sinCausa.length} sin causa</span> ` : `<b>Todas con causa</b> · `) + (c.dets.length?`máx. ${fmt(largas,1)} min`:"");
+  $("kPr").innerHTML = c.prod==null ? "–" : `${fmt(c.prod,2)}<small>roll/min</small>`;
+  $("kPrS").innerHTML = `<b>${fmt(S.dia.rollizos_turno)}</b> rollizos · ${c.prod==null?"–":fmt(c.prod*60,0)} por hora efectiva`;
+}
+
+/* ================= RENDER TIMELINE ================= */
+function renderTimeline(c){
+  const el = $("tl");
+  if(!c.ventanas.length){ el.innerHTML = `<div class="tl-empty">No hay turno programado para este día.</div>`; $("tlSub").textContent=""; return; }
+  const v = c.ventanas;
+  let a, b;
+  if(S.rango==="am"){ a=v[0].ini; b=v[0].fin; }
+  else if(S.rango==="pm" && v[1]){ a=v[1].ini; b=v[1].fin; }
+  else { a=v[0].ini; b=v[v.length-1].fin; }
+  const span = b-a, X = t => ((Math.max(a,Math.min(b,t))-a)/span*100);
+  $("tlSub").textContent = v.map(w=>`${hhmm(w.ini)}–${hhmm(w.fin)}`).join("  ·  ") + (v.length>1?`  ·  colación ${hhmm(v[0].fin)}–${hhmm(v[1].ini)}`:"");
+  let h = `<div class="tl-ticks">`;
+  const stepMin = span/3600000 <= 5.5 ? 30 : 60;
+  const first = Math.ceil(a/(stepMin*60000))*(stepMin*60000);
+  const ticks=[];
+  for(let t=first; t<=b; t+=stepMin*60000) ticks.push(t);
+  ticks.forEach(t=>{ h+=`<span style="left:${X(t)}%">${hhmm(t)}</span>`; });
+  h += `</div><div class="tl-track">`;
+  ticks.forEach(t=>{ h+=`<div class="tl-grid" style="left:${X(t)}%"></div>`; });
+  // Colación / pausas entre ventanas
+  for(let i=0;i<v.length-1;i++){ if(v[i].fin<b && v[i+1].ini>a) h+=`<div class="seg-lunch" style="left:${X(v[i].fin)}%;width:${X(v[i+1].ini)-X(v[i].fin)}%">Colación</div>`; }
+  // Operación y futuro
+  v.forEach(w=>{
+    const e = Math.min(w.fin, c.corte);
+    if(e>w.ini) h+=`<div class="seg-ok" style="left:${X(w.ini)}%;width:${X(e)-X(w.ini)}%"></div>`;
+    if(e<w.fin){ const s=Math.max(e,w.ini); h+=`<div class="seg-fut" style="left:${X(s)}%;width:${X(w.fin)-X(s)}%"></div>`; }
+  });
+  // Detenciones
+  c.dets.forEach(x=>{
+    if(x.f<a || x.i>b) return;
+    const cls = x.causa_id ? "as" : "na";
+    h+=`<div class="seg-tm ${cls}${x.abierta?" open":""}" data-id="${x.id}" style="left:${X(x.i)}%;width:${Math.max(0.25,X(x.f)-X(x.i))}%"></div>`;
+  });
+  if(c.corte>a && c.corte<b && fechaEsHoy()) h+=`<div class="now" style="left:${X(c.corte)}%"><b>${hhmm(c.corte)}</b></div>`;
+  h += `</div>`;
+  el.innerHTML = h;
+  el.querySelectorAll(".seg-tm").forEach(s=>{
+    const x = c.dets.find(d=>String(d.id)===s.dataset.id);
+    s.onmouseenter = ev => showTip(ev, x);
+    s.onmousemove = ev => moveTip(ev);
+    s.onmouseleave = hideTip;
+    s.onclick = () => { hideTip(); abrirAsignacion(x); };
+  });
+}
+function showTip(ev,x){
+  const t=$("tip");
+  t.innerHTML = `<div class="m">${fmt(x.min,1)} min</div><div>${hhmmss(x.inicio)} → ${x.abierta?"en curso":hhmmss(x.fin)}</div>`+
+    (x.causa_id ? `<div style="margin-top:6px"><b>${esc(x.maquina)}</b></div><div>${esc(x.causa)}</div><div class="o">${esc(x.origen)}</div>` : `<div style="margin-top:6px;color:#ff7482"><b>Sin causa asignada</b> · clic para asignar</div>`);
+  t.style.display="block"; moveTip(ev);
+}
+function moveTip(ev){ const t=$("tip"); const w=t.offsetWidth; t.style.left=Math.min(innerWidth-w-10, ev.clientX+14)+"px"; t.style.top=(ev.clientY+16)+"px"; }
+function hideTip(){ $("tip").style.display="none"; }
+
+/* ================= RENDER TAGS ================= */
+function renderTags(c){
+  const g = new Map();
+  c.dets.filter(x=>x.causa_id).forEach(x=>{
+    const k = `${x.maquina_id}|${x.causa_id}`;
+    const o = g.get(k) || {maquina:x.maquina, causa:x.causa, origen:x.origen, min:0, n:0};
+    o.min += x.min; o.n++; g.set(k,o);
+  });
+  const arr = [...g.values()].sort((p,q)=>q.min-p.min);
+  const pendMin = c.sinCausa.reduce((a,x)=>a+x.min,0);
+  let h = "";
+  if(c.sinCausa.length){
+    h += `<div class="tag pend"><div class="mins">${fmt(pendMin,1)}<small>min</small></div><div class="pct">${c.tm>0?fmt(pendMin/c.tm*100,0):0}% del TM</div>
+      <div class="maq">Sin causa asignada</div><div class="cau">Detenciones pendientes de imputar a una máquina y causa.</div>
+      <div class="ft"><span class="ev"><b>${c.sinCausa.length}</b> ${c.sinCausa.length===1?"detención":"detenciones"}</span><button class="lnk red" id="tagPend">Asignar ahora</button></div></div>`;
+  }
+  arr.forEach(o=>{
+    const oc = ORIGEN_COLOR[o.origen]||"#fff";
+    h += `<div class="tag"><div class="mins">${fmt(o.min,1)}<small>min</small></div><div class="pct">${c.tm>0?fmt(o.min/c.tm*100,0):0}% del TM</div>
+      <div class="maq">${esc(o.maquina)}</div><div class="cau">${esc(o.causa)}</div>
+      <span class="ori" style="--oc:${oc}">${esc(o.origen)}</span>
+      <div class="meter"><i style="width:${c.tm>0?o.min/c.tm*100:0}%"></i></div>
+      <div class="ft"><span class="ev"><b>${o.n}</b> ${o.n===1?"detención":"detenciones"} en el turno</span></div></div>`;
+  });
+  if(!h) h = `<div class="empty">${c.dets.length?"":"Sin detenciones registradas en este día."}</div>`;
+  $("tags").innerHTML = h;
+  const bp=$("tagPend"); if(bp) bp.onclick=()=>abrirAsignacion(c.sinCausa[c.sinCausa.length-1]);
+}
+
+/* ================= RENDER TABLA ================= */
+function renderTabla(c){
+  $("nDet").textContent = c.dets.length;
+  $("tbody").innerHTML = c.dets.slice().reverse().map(x=>{
+    const st = x.abierta ? ["#ff3b4e","En curso"] : x.causa_id ? ["#b04dff","Asignada"] : ["#ff3b4e","Sin causa"];
+    return `<tr><td class="num">${hhmmss(x.inicio)}</td><td class="num">${x.abierta?"—":hhmmss(x.fin)}</td><td class="num"><b>${fmt(x.min,1)}</b></td>
+      <td>${x.origen?`<span style="color:${ORIGEN_COLOR[x.origen]||"#fff"}">${esc(x.origen)}</span>`:"—"}</td><td>${esc(x.maquina)||"—"}</td><td>${esc(x.causa)||"—"}</td>
+      <td><span class="st"><i style="background:${st[0]}"></i>${st[1]}</span></td>
+      <td><button class="lnk${x.causa_id?"":" red"}" data-id="${x.id}">${x.causa_id?"Cambiar":"Asignar"}</button></td></tr>`;
+  }).join("");
+  $("tbody").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>abrirAsignacion(c.dets.find(d=>String(d.id)===b.dataset.id)));
+}
+
+/* ================= SYNC PILL ================= */
+function renderSync(){
+  const s = S.dia && S.dia.sync; const dot=$("syncDot"), tx=$("syncTxt");
+  if(!s || !s.ultimo_ok){ dot.className="dot bad"; tx.innerHTML="Sin datos del extractor"; return; }
+  const min = (Date.now()-new Date(s.ultimo_ok).getTime())/60000;
+  dot.className = "dot" + (s.ultimo_error||min>15 ? " bad" : min>7 ? " warn" : "");
+  tx.innerHTML = `Datos al <b>${hhmm(s.ultimo_ok)}</b> · hace ${min<1?"<1":fmt(min)} min` + (s.ultimo_error?` · <span style="color:#ff7482">error: ${esc(s.ultimo_error).slice(0,60)}</span>`:"");
+}
+
+/* ================= ALERTA NUEVA DETENCIÓN ================= */
+function fechaEsHoy(){ return S.fecha===hoyStr(); }
+function revisarAlerta(c){
+  if(!fechaEsHoy()){ $("alerta").classList.remove("show"); return; }
+  const pend = c.sinCausa.filter(x=>!S.pospuestos.has(x.id));
+  if(!pend.length || $("ovAsig").classList.contains("show")){ $("alerta").classList.remove("show"); return; }
+  const x = pend[pend.length-1];
+  $("alT").innerHTML = `${fmt(x.min,1)}<small>min detenida</small>`;
+  $("alD").textContent = `Desde ${hhmm(x.inicio)} ${x.abierta?"· en curso":"hasta "+hhmm(x.fin)} · sin paso de rollizos`;
+  const otros = c.sinCausa.length-1;
+  $("alQ").textContent = otros>0 ? `+ ${otros} ${otros===1?"detención":"detenciones"} sin causa en el turno` : "";
+  $("alerta").dataset.id = x.id;
+  $("alerta").classList.add("show");
+}
+$("alAsignar").onclick = () => { const id=$("alerta").dataset.id; const c=calc(); const x=c.dets.find(d=>String(d.id)===id); $("alerta").classList.remove("show"); if(x) abrirAsignacion(x); };
+$("alLuego").onclick = () => { const c=calc(); c.sinCausa.forEach(x=>S.pospuestos.add(x.id)); guardarPospuestos(); $("alerta").classList.remove("show"); };
+
+/* ================= MODAL ASIGNACIÓN ================= */
+let layoutCargado=false;
+function maqPorId(id){ return S.cat.maquinas.find(m=>m.id===id); }
+function causasDe(maqId){ return S.cat.causas.filter(c=>c.maquinas.includes(maqId)); }
+function prepararModal(){
+  const enLayout = S.cat.maquinas.filter(m=>m.estacion);
+  const otros = S.cat.maquinas.filter(m=>!m.estacion && !m.general);
+  $("chipsOtros").innerHTML = otros.map(m=>`<button class="chip sm" data-m="${m.id}">${esc(m.nombre)}</button>`).join("");
+  $("otrosLbl").style.display = otros.length ? "" : "none";
+  $("chipsOtros").querySelectorAll("button").forEach(b=>b.onclick=()=>seleccionarMaquina(+b.dataset.m));
+  $("chipGen").onclick = () => seleccionarMaquina(S.cat.maquinas.find(m=>m.general).id);
+  $("mSelect").innerHTML = `<option value="">… o elige de la lista</option>` + S.cat.maquinas.map(m=>`<option value="${m.id}">${m.estacion?m.estacion+" · ":""}${esc(m.nombre)}</option>`).join("");
+  $("mSelect").onchange = e => { if(e.target.value) seleccionarMaquina(+e.target.value); };
+  S.selEstaciones = [...new Set(enLayout.map(m=>m.estacion))];
+}
+function abrirAsignacion(x){
+  if(!x || !S.cat) return;
+  S.asig = x; S.selMaq = x.maquina_id||null; S.selCausa = x.causa_id||null;
+  $("mT").innerHTML = `${fmt(x.min,1)} min<small>${hhmm(x.inicio)} → ${x.abierta?"en curso":hhmm(x.fin)}</small>`;
+  $("mQuitar").style.display = x.causa_id ? "" : "none";
+  if(!layoutCargado){ $("layoutFrame").src = `layout.html?sel=${S.selEstaciones.join(",")}`; layoutCargado=true; }
+  $("ovAsig").classList.add("show"); $("alerta").classList.remove("show");
+  if(S.selMaq) seleccionarMaquina(S.selMaq, true); else resetSeleccion();
+}
+function resetSeleccion(){
+  S.selMaq=null; S.selCausa=null;
+  $("mMaq").className="m none"; $("mMaq").textContent="Haz clic en una máquina del layout"; $("mSelect").value="";
+  $("mList").innerHTML = `<div class="hint">Selecciona en el layout 3D la máquina donde ocurrió la detención.<br>Se mostrarán solo las causas que aplican a esa máquina según la <b>Matriz de Causas</b>.<br><br>Para charlas, reuniones, cortes de energía o falta de materia prima usa <b>★ Causas generales</b>.</div>`;
+  marcarChips(); $("mGuardar").disabled=true;
+}
+function marcarChips(){
+  $("chipGen").classList.toggle("on", !!(S.selMaq && maqPorId(S.selMaq)?.general));
+  $("chipsOtros").querySelectorAll("button").forEach(b=>b.classList.toggle("on", +b.dataset.m===S.selMaq));
+}
+function seleccionarMaquina(id, mantenerCausa){
+  const m = maqPorId(id); if(!m) return;
+  S.selMaq = id; if(!mantenerCausa) S.selCausa = null;
+  $("mMaq").className="m"; $("mMaq").textContent = (m.estacion?`${m.estacion} · `:"") + m.nombre; $("mSelect").value = id;
+  marcarChips();
+  if(m.estacion){ try{ $("layoutFrame").contentWindow.postMessage({tipo:"tm-foco",estacion:m.estacion},"*"); }catch(e){} }
+  const cs = causasDe(id);
+  if(!cs.length){ $("mList").innerHTML = `<div class="hint"><b>${esc(m.nombre)}</b> no tiene causas específicas en la Matriz de Causas.<br>Elige otra máquina o usa <b>★ Causas generales</b>.</div>`; $("mGuardar").disabled=true; return; }
+  const grupos = {}; cs.forEach(c=>(grupos[c.origen]=grupos[c.origen]||[]).push(c));
+  let h=""; Object.entries(grupos).forEach(([o,lista])=>{
+    h += `<div class="og" style="--oc:${ORIGEN_COLOR[o]||"#fff"};color:${ORIGEN_COLOR[o]||"#fff"}">${esc(o)}</div>`;
+    lista.forEach(c=>{ h += `<button class="cz${c.id===S.selCausa?" on":""}" data-c="${c.id}"><span class="r"></span>${esc(c.causa)}</button>`; });
+  });
+  $("mList").innerHTML = h;
+  $("mList").querySelectorAll(".cz").forEach(b=>b.onclick=()=>{ S.selCausa=+b.dataset.c; $("mList").querySelectorAll(".cz").forEach(z=>z.classList.toggle("on",z===b)); $("mGuardar").disabled=false; });
+  $("mGuardar").disabled = !S.selCausa || !cs.some(c=>c.id===S.selCausa);
+}
+window.addEventListener("message", e => {
+  const d = e.data||{};
+  if(d.tipo==="tm-estacion"){
+    const ms = S.cat.maquinas.filter(m=>m.estacion===d.estacion);
+    if(ms.length) seleccionarMaquina(ms[0].id);
+  }
+});
+function cerrarModal(){ $("ovAsig").classList.remove("show"); S.asig=null; refrescar(); }
+$("mClose").onclick = cerrarModal;
+$("ovAsig").onclick = e => { if(e.target.id==="ovAsig") cerrarModal(); };
+$("mGuardar").onclick = async () => {
+  if(!S.asig||!S.selMaq||!S.selCausa) return;
+  $("mGuardar").disabled=true; $("mGuardar").textContent="Guardando…";
+  try{
+    await rpc("tm_asignar",{p_id:S.asig.id,p_maquina_id:S.selMaq,p_causa_id:S.selCausa});
+    S.pospuestos.delete(S.asig.id);
+    toast("Causa registrada"); cerrarModal();
+    await refrescar();
+    // si quedan pendientes, ofrecer la siguiente
+    const c=calc(); if(c && c.sinCausa.length && fechaEsHoy()) revisarAlerta(c);
+  }catch(e){ toast("No se pudo guardar: "+e.message,true); }
+  $("mGuardar").textContent="Guardar causa"; $("mGuardar").disabled=false;
+};
+$("mQuitar").onclick = async () => {
+  if(!S.asig) return;
+  try{ await rpc("tm_quitar_causa",{p_id:S.asig.id}); toast("Causa eliminada"); cerrarModal(); }catch(e){ toast("Error: "+e.message,true); }
+};
+
+/* ================= EXPORTAR ================= */
+$("bExport").onclick = () => { $("exHasta").value=S.fecha; $("exDesde").value=S.fecha.slice(0,8)+"01"; $("ovExp").classList.add("show"); };
+$("exCancel").onclick = () => $("ovExp").classList.remove("show");
+$("ovExp").onclick = e => { if(e.target.id==="ovExp") $("ovExp").classList.remove("show"); };
+$("exGo").onclick = async () => {
+  try{
+    const rows = await rpc("tm_base",{p_desde:$("exDesde").value,p_hasta:$("exHasta").value});
+    const head = ["Fecha","Hora inicio","Hora fin","Minutos","Origen de la causa","Máquina","Causa","Estado"];
+    const lines = [head.join(";")].concat(rows.map(r=>[r.fecha,r.inicio,r.fin,String(r.minutos).replace(".",","),r.origen||"",r.maquina||"",r.causa||"",r.estado].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+    const blob = new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`TM_Aserradero_${$("exDesde").value}_a_${$("exHasta").value}.csv`; a.click();
+    $("ovExp").classList.remove("show"); toast(`${rows.length} detenciones descargadas`);
+  }catch(e){ toast("Error: "+e.message,true); }
+};
+
+/* ================= FECHA / RANGO ================= */
+function setFecha(f){ S.fecha=f; $("dFecha").value=f; $("dNext").disabled = f>=hoyStr(); refrescar(); }
+$("dFecha").onchange = e => e.target.value && setFecha(e.target.value);
+$("dPrev").onclick = () => setFecha(addDays(S.fecha,-1));
+$("dNext").onclick = () => { if(S.fecha<hoyStr()) setFecha(addDays(S.fecha,1)); };
+$("dHoy").onclick = () => setFecha(hoyStr());
+$("rango").querySelectorAll("button").forEach(b=>b.onclick=()=>{ S.rango=b.dataset.r; $("rango").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z===b)); const c=calc(); if(c) renderTimeline(c); });
+
+/* ================= CICLO ================= */
+let cargando=false;
+async function refrescar(){
+  if(cargando) return; cargando=true;
+  try{
+    if(!S.cat){ S.cat = await rpc("tm_catalogo"); prepararModal(); }
+    const f = S.fecha;
+    const d = await rpc("tm_dia",{p_fecha:f});
+    if(f!==S.fecha) return;
+    S.dia = d;
+    $("fUmbral").textContent = fmt((d.umbral_segundos||120)/60);
+    const c = calc();
+    renderKpis(c); renderTimeline(c); renderTags(c); renderTabla(c); renderSync(); revisarAlerta(c);
+  }catch(e){ $("syncDot").className="dot bad"; $("syncTxt").textContent="Sin conexión: "+e.message; }
+  finally{ cargando=false; }
+}
+function tick(){ $("clock").textContent = new Date().toLocaleTimeString("es-CL",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}); renderSync(); }
+setInterval(tick, 15000); tick();
+setInterval(()=>{ if(!document.hidden && !$("ovAsig").classList.contains("show")) refrescar(); }, REFRESCO_MS);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refrescar(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("ovAsig").classList.contains("show")) cerrarModal(); $("ovExp").classList.remove("show"); } });
+setFecha(hoyStr());
+</script>
+</body>
+</html>
