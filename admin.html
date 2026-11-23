@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administrar causas · Tiempos Muertos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#0a1318;--bg2:#0e1a21;--panel:#122029;--line:#1f3541;--line2:#2a4552;--ink:#e9f1f4;--ink2:#9fb3bd;--ink3:#6c8590;--teal:#1b6584;--teal2:#2386ad;--orange:#ff8a3d;--ok:#39ff88;--ok-d:#1fc767;--red:#ff3b4e;--amber:#ffc542}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;min-height:100%}
+body{background:radial-gradient(1200px 600px at 80% -10%,#123447 0%,transparent 60%),var(--bg)}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+.wrap{max-width:1300px;margin:0 auto;padding:18px 24px 60px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.brand .k{font:600 12px 'Barlow Condensed';letter-spacing:.22em;color:var(--orange);text-transform:uppercase}
+.brand h1{font:800 26px/1.1 Barlow}.brand h1 span{color:var(--ok)}
+.sp{flex:1}
+.btn{background:var(--panel);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:9px 14px;font:600 13.5px Barlow;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--teal2);background:#16303c}
+.btn.go{background:var(--ok-d);border-color:var(--ok-d);color:#04210f}
+.btn.go:disabled{opacity:.4;cursor:not-allowed}
+.btn.warn{border-color:#ff3b4e88;color:#ff7482}
+.card{background:linear-gradient(180deg,#132430,#0f1d25);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.card h2{font:700 18px Barlow}
+.card .sub{font:500 13px Barlow;color:var(--ink3);margin-top:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;width:max-content;max-width:100%;overflow:auto}
+.tabs button{background:none;border:0;color:var(--ink2);font:600 14px Barlow;padding:9px 16px;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--teal);color:#fff}
+input[type=text],input[type=email],input[type=password],select{background:var(--panel);border:1px solid var(--line2);color:var(--ink);border-radius:9px;padding:9px 11px;font-size:14.5px}
+input:focus,select:focus{outline:2px solid var(--teal2);outline-offset:1px}
+label.f{display:block;font:600 11px 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);margin:14px 0 5px}
+table{width:100%;border-collapse:collapse;font:500 13.5px Barlow}
+th{text-align:left;font:600 11.5px 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#112029}
+td{padding:9px 10px;border-bottom:1px solid #ffffff0a;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.off td{opacity:.45}
+.ori{display:inline-block;font:700 10.5px 'Barlow Condensed';letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.mq{display:inline-block;font:500 11.5px Barlow;background:#ffffff0d;border:1px solid #ffffff14;border-radius:6px;padding:1px 6px;margin:1px 2px 1px 0;white-space:nowrap}
+.lnk{background:none;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:5px 10px;font:600 12px Barlow}
+.lnk:hover{background:#ffffff0d}
+.tbl{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.drop{border:2px dashed var(--line2);border-radius:14px;padding:28px;text-align:center;color:var(--ink2);font:500 14.5px Barlow;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--teal2);background:#ffffff06}
+.drop b{color:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.kp div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kp b{display:block;font:800 28px Barlow}
+.kp span{font:500 12.5px Barlow;color:var(--ink2)}
+.kp .g b{color:var(--ok)} .kp .r b{color:#ff7482} .kp .a b{color:var(--amber)}
+.diff{margin-top:6px;font:500 13.5px/1.6 Barlow;color:var(--ink2)}
+.diff h4{font:700 12px 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;margin:12px 0 4px;color:var(--ink)}
+.diff li{margin-left:18px}
+.msg{padding:12px 14px;border-radius:10px;font:500 14px Barlow;margin-top:12px}
+.msg.err{background:#ff3b4e1f;border:1px solid #ff3b4e66;color:#ffb3ba}
+.msg.ok{background:#1fc7671f;border:1px solid #1fc76766;color:#9ff5c4}
+.login{max-width:400px;margin:8vh auto}
+.ov{position:fixed;inset:0;background:#02070acc;backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:3vh 3vw}
+.ov.show{display:flex}
+.modal{width:min(760px,96vw);max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--line2);border-radius:18px;padding:20px 22px;box-shadow:0 30px 80px #000c}
+.modal h3{font:800 21px Barlow}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.ck{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:500 13.5px Barlow;cursor:pointer}
+.ck input{width:16px;height:16px;accent-color:var(--ok-d)}
+.ck.on{border-color:var(--ok-d);background:#0f2a1d}
+.ck.gen{border-style:dashed}
+.foot{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok-d);color:#04210f;font:700 14px Barlow;padding:11px 18px;border-radius:12px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}.toast.err{background:var(--red);color:#fff}
+.hide{display:none!important}
+.note{font:500 13px/1.5 Barlow;color:var(--ink3);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="k">Concón Maderas Impregnadas · Aserradero Quirihue</div><h1>Administrar <span>causas de TM</span></h1></div>
+    <div class="sp"></div>
+    <a class="btn" href="index.html">← Volver al control de TM</a>
+    <button class="btn hide" id="bSalir">Cerrar sesión</button>
+  </header>
+
+  <!-- LOGIN -->
+  <div class="card login" id="vLogin">
+    <h2>Acceso administrador</h2>
+    <div class="sub">Solo el administrador puede modificar la matriz de causas.</div>
+    <form id="fLogin">
+      <label class="f">Correo</label><input type="email" id="lEmail" style="width:100%" autocomplete="username" required>
+      <label class="f">Clave</label><input type="password" id="lPass" style="width:100%" autocomplete="current-password" required>
+      <div class="foot" style="justify-content:stretch"><button class="btn go" style="flex:1;justify-content:center;padding:12px" type="submit">Ingresar</button></div>
+    </form>
+    <div id="lMsg"></div>
+  </div>
+
+  <!-- APP -->
+  <div id="vApp" class="hide">
+    <div class="tabs" id="tabs">
+      <button data-t="causas" class="on">Causas</button>
+      <button data-t="importar">Importar Excel</button>
+      <button data-t="maquinas">Máquinas y layout</button>
+    </div>
+
+    <section class="card" id="tCausas">
+      <div class="row" style="margin-bottom:12px">
+        <div><h2>Matriz de causas</h2><div class="sub" id="cResumen"></div></div>
+        <div class="sp"></div>
+        <input type="text" id="cBuscar" placeholder="Buscar causa o máquina…" style="width:240px">
+        <select id="cOrigen"><option value="">Todos los orígenes</option></select>
+        <select id="cEstado"><option value="act">Activas</option><option value="">Todas</option><option value="ina">Desactivadas</option></select>
+        <button class="btn" id="bDescargar">⬇ Descargar matriz (Excel)</button>
+        <button class="btn go" id="bNueva">＋ Nueva causa</button>
+      </div>
+      <div class="tbl"><table><thead><tr><th>Origen</th><th>Causa</th><th>Aplica a</th><th style="text-align:right">Usos</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
+    </section>
+
+    <section class="card hide" id="tImportar">
+      <h2>Importar matriz desde Excel</h2>
+      <div class="sub">Mismo formato del archivo <b>MATRIZ DE CAUSAS</b>: columna A = origen, columna B = causa, una fila de encabezado con los equipos (fila 5) y una “X” donde aplica cada causa.</div>
+      <div class="drop" id="drop" style="margin-top:14px"><b>Arrastra aquí el Excel</b> o haz clic para elegirlo<br><span style="font-size:13px;color:var(--ink3)">.xlsx · .xls</span></div>
+      <input type="file" id="fArchivo" accept=".xlsx,.xls" class="hide">
+      <div id="iPreview"></div>
+      <div class="note">Al importar: las causas nuevas se crean, las existentes se actualizan (equipos marcados), y las que ya no están en el Excel se <b>desactivan</b> (no se borran, para conservar el historial de detenciones ya imputadas). Tip: descarga primero la matriz actual, edítala y vuelve a subirla.</div>
+    </section>
+
+    <section class="card hide" id="tMaquinas">
+      <h2>Máquinas y su punto en el layout 3D</h2>
+      <div class="sub">Define en qué punto del layout se selecciona cada equipo. Los equipos sin punto aparecen como botones aparte en la ventana de asignación.</div>
+      <div class="tbl" style="margin-top:14px"><table><thead><tr><th>Equipo (matriz)</th><th>Punto del layout</th><th style="text-align:right">Causas</th><th>Estado</th></tr></thead><tbody id="mBody"></tbody></table></div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal causa -->
+<div class="ov" id="ovCausa">
+  <div class="modal">
+    <h3 id="mcT">Nueva causa</h3>
+    <label class="f">Origen</label>
+    <div class="row"><select id="mcOrigen" style="flex:1"></select><input type="text" id="mcOrigenNuevo" placeholder="Nuevo origen…" class="hide" style="flex:1"></div>
+    <label class="f">Causa</label>
+    <input type="text" id="mcCausa" style="width:100%" maxlength="160" placeholder="Ej: Atochamiento en mesa de transferencia">
+    <label class="f">Aplica a (marca los equipos)</label>
+    <div class="row" style="margin-bottom:8px"><button class="lnk" id="mcTodas">Marcar todos los equipos</button><button class="lnk" id="mcNinguna">Desmarcar todo</button></div>
+    <div class="grid" id="mcMaq"></div>
+    <label class="ck" style="margin-top:14px;width:max-content"><input type="checkbox" id="mcActiva" checked> Causa activa (visible para los operadores)</label>
+    <div id="mcMsg"></div>
+    <div class="foot"><button class="btn" id="mcCancel">Cancelar</button><button class="btn go" id="mcGuardar">Guardar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const SB_URL="https://lcsuqxnforcsredqffrb.supabase.co";
+const SB_KEY="sb_publishable_vyL16T21XXlPwZ0CyFjW-w_Pn8g9mke";
+const ORIGEN_COLOR={"Eléctrico":"#ffd23f","Mecánico":"#4dc3ff","Operacional":"#ff8a3d","Propio del proceso":"#8ee07a","Externo":"#c9a0ff"};
+const ESTACIONES={1:"Cancha de Acopio de Rollizos",2:"Mesa Alimentación Descortezador",3:"Descortezador",4:"Mesa Alimentación 1",5:"Cama Alimentadora",6:"Sala de Control Principal",7:"DVS 450 · Máquina Principal",8:"HNS · Segunda Máquina",9:"Laterales HNS",10:"Huincha Horizontal Vantec",11:"Laterales DVS",12:"Unitizador",13:"Mesa Entrada Canteadora",14:"Canteadora POUL",15:"Mesa Transferencia",16:'Mesa Entrada Huincha 6"',17:'Huincha Vertical de 6"',18:"Huincha Compartidora de 4",19:"Despuntador",20:"Mesa de Clasificación",21:"Astillador",22:"Arnero",23:"Acopio de Astillas",24:"Sala de Control Reaserrío",25:"Área Tránsito de Maquinaria",26:"Cargador Paquetera",27:"Cargador Garra Abastecimiento"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").replace(/\s+/g," ").trim();
+const sinTilde=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function toast(m,err){const t=$("toast");t.textContent=m;t.className="toast show"+(err?" err":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className="toast",3000);}
+
+/* ---------- sesión ---------- */
+let ses=null; try{ses=JSON.parse(sessionStorage.getItem("tm_admin_ses")||"null");}catch(e){}
+function guardarSes(j){ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:j.user&&j.user.email};try{sessionStorage.setItem("tm_admin_ses",JSON.stringify(ses));}catch(e){}}
+async function auth(grant,body){
+  const r=await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error_description||j.msg||"Credenciales inválidas");
+  guardarSes(j); return j;
+}
+async function token(){
+  if(!ses) throw new Error("Sesión expirada");
+  if(Date.now()>ses.exp-60000) await auth("refresh_token",{refresh_token:ses.rt});
+  return ses.at;
+}
+async function rpc(fn,body){
+  const t=await token();
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:`Bearer ${t}`},body:JSON.stringify(body||{})});
+  const txt=await r.text(); let j=null; try{j=txt?JSON.parse(txt):null;}catch(e){}
+  if(!r.ok) throw new Error((j&&j.message)||`Error ${r.status}`);
+  return j;
+}
+$("fLogin").onsubmit=async e=>{
+  e.preventDefault(); $("lMsg").innerHTML="";
+  try{
+    await auth("password",{email:$("lEmail").value.trim(),password:$("lPass").value});
+    if(!await rpc("tm_es_admin")){ $("lMsg").innerHTML=`<div class="msg err">Tu usuario no tiene permiso de administrador de causas.</div>`; ses=null; sessionStorage.removeItem("tm_admin_ses"); return; }
+    entrar();
+  }catch(err){ $("lMsg").innerHTML=`<div class="msg err">${esc(err.message)}</div>`; }
+};
+$("bSalir").onclick=()=>{ses=null;sessionStorage.removeItem("tm_admin_ses");location.reload();};
+
+/* ---------- datos ---------- */
+let M=null; // {maquinas,causas}
+async function cargar(){ M=await rpc("tm_admin_matriz"); M.maquinas=M.maquinas||[]; M.causas=M.causas||[]; pintarCausas(); pintarMaquinas(); }
+async function entrar(){
+  $("vLogin").classList.add("hide"); $("vApp").classList.remove("hide"); $("bSalir").classList.remove("hide");
+  try{ await cargar(); }catch(e){ toast(e.message,true); if(/expirada|JWT/i.test(e.message)){ ses=null; location.reload(); } }
+}
+const maqPorId=id=>M.maquinas.find(m=>m.id===id);
+const origenes=()=>[...new Set([...Object.keys(ORIGEN_COLOR),...M.causas.map(c=>c.origen)])];
+
+/* ---------- tabs ---------- */
+$("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  $("tabs").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z===b));
+  ["causas","importar","maquinas"].forEach(t=>$("t"+t[0].toUpperCase()+t.slice(1)).classList.toggle("hide",t!==b.dataset.t));
+});
+
+/* ---------- causas ---------- */
+function pintarCausas(){
+  const sel=$("cOrigen"), v=sel.value;
+  sel.innerHTML=`<option value="">Todos los orígenes</option>`+origenes().map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("");
+  const q=sinTilde($("cBuscar").value), est=$("cEstado").value, ori=$("cOrigen").value;
+  const lista=M.causas.filter(c=>(!est||(est==="act"?c.activa:!c.activa))&&(!ori||c.origen===ori)&&(!q||sinTilde(c.causa+" "+c.origen+" "+c.maquinas.map(i=>maqPorId(i)?.nombre).join(" ")).includes(q)));
+  const act=M.causas.filter(c=>c.activa).length;
+  $("cResumen").textContent=`${act} causas activas · ${M.causas.length-act} desactivadas · ${M.maquinas.filter(m=>m.activa).length} equipos`;
+  $("cBody").innerHTML=lista.map(c=>{
+    const ms=c.maquinas.map(maqPorId).filter(Boolean);
+    const col=ORIGEN_COLOR[c.origen]||"#ccc";
+    const todas=ms.length>=M.maquinas.filter(m=>m.activa&&!m.general).length-3&&ms.length>8;
+    return `<tr class="${c.activa?"":"off"}"><td><span class="ori" style="color:${col};border-color:${col}66">${esc(c.origen)}</span></td>
+      <td><b>${esc(c.causa)}</b>${c.activa?"":' <span style="color:#ff7482;font-size:12px">(desactivada)</span>'}</td>
+      <td>${todas?`<span class="mq">${ms.length} equipos</span>`:ms.map(m=>`<span class="mq">${esc(m.nombre)}</span>`).join("")}</td>
+      <td class="n">${c.usos}</td><td><button class="lnk" data-id="${c.id}">Editar</button></td></tr>`;
+  }).join("")||`<tr><td colspan="5" style="color:var(--ink3);padding:20px">Sin resultados.</td></tr>`;
+  $("cBody").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>abrirCausa(M.causas.find(c=>c.id===+b.dataset.id)));
+}
+["cBuscar","cOrigen","cEstado"].forEach(id=>$(id).addEventListener("input",pintarCausas));
+
+let edit=null;
+function abrirCausa(c){
+  edit=c||null;
+  $("mcT").textContent=c?"Editar causa":"Nueva causa"; $("mcMsg").innerHTML="";
+  $("mcOrigen").innerHTML=origenes().map(o=>`<option ${c&&c.origen===o?"selected":""}>${esc(o)}</option>`).join("")+`<option value="__nuevo">+ Otro origen…</option>`;
+  $("mcOrigenNuevo").classList.add("hide"); $("mcOrigenNuevo").value="";
+  $("mcCausa").value=c?c.causa:""; $("mcActiva").checked=c?c.activa:true;
+  const marc=new Set(c?c.maquinas:[]);
+  $("mcMaq").innerHTML=M.maquinas.filter(m=>m.activa).map(m=>`<label class="ck${m.general?" gen":""}${marc.has(m.id)?" on":""}"><input type="checkbox" value="${m.id}" ${marc.has(m.id)?"checked":""}>${m.general?"★ General (toda la línea)":esc(m.nombre)}</label>`).join("");
+  $("mcMaq").querySelectorAll("input").forEach(i=>i.onchange=()=>i.parentElement.classList.toggle("on",i.checked));
+  $("ovCausa").classList.add("show"); setTimeout(()=>$("mcCausa").focus(),50);
+}
+$("mcOrigen").onchange=e=>$("mcOrigenNuevo").classList.toggle("hide",e.target.value!=="__nuevo");
+$("mcTodas").onclick=()=>$("mcMaq").querySelectorAll("label:not(.gen) input").forEach(i=>{i.checked=true;i.parentElement.classList.add("on");});
+$("mcNinguna").onclick=()=>$("mcMaq").querySelectorAll("input").forEach(i=>{i.checked=false;i.parentElement.classList.remove("on");});
+$("mcCancel").onclick=()=>$("ovCausa").classList.remove("show");
+$("bNueva").onclick=()=>abrirCausa(null);
+$("mcGuardar").onclick=async()=>{
+  const origen=$("mcOrigen").value==="__nuevo"?norm($("mcOrigenNuevo").value):$("mcOrigen").value;
+  const ids=[...$("mcMaq").querySelectorAll("input:checked")].map(i=>+i.value);
+  try{
+    await rpc("tm_admin_guardar_causa",{p_id:edit?edit.id:null,p_origen:origen,p_causa:norm($("mcCausa").value),p_maquinas:ids,p_activa:$("mcActiva").checked});
+    $("ovCausa").classList.remove("show"); toast("Causa guardada"); await cargar();
+  }catch(e){ $("mcMsg").innerHTML=`<div class="msg err">${esc(e.message)}</div>`; }
+};
+
+/* ---------- máquinas ---------- */
+function pintarMaquinas(){
+  const opts=e=>`<option value="">— Sin punto (botón aparte) —</option>`+Object.entries(ESTACIONES).map(([n,t])=>`<option value="${n}" ${+n===e?"selected":""}>${n} · ${esc(t)}</option>`).join("");
+  $("mBody").innerHTML=M.maquinas.map(m=>{
+    const nc=M.causas.filter(c=>c.activa&&c.maquinas.includes(m.id)).length;
+    return `<tr class="${m.activa?"":"off"}"><td><b>${m.general?"★ General (toda la línea)":esc(m.nombre)}</b></td>
+      <td>${m.general?'<span style="color:var(--ink3)">Botón “Causas generales”</span>':`<select data-m="${m.id}" style="width:100%;max-width:360px">${opts(m.estacion)}</select>`}</td>
+      <td class="n">${nc}</td><td>${m.activa?"Activo":"Desactivado"}</td></tr>`;
+  }).join("");
+  $("mBody").querySelectorAll("select[data-m]").forEach(s=>s.onchange=async()=>{
+    try{ await rpc("tm_admin_estacion",{p_maquina_id:+s.dataset.m,p_estacion:s.value?+s.value:null}); toast("Punto del layout actualizado"); await cargar(); }catch(e){ toast(e.message,true); }
+  });
+}
+
+/* ---------- importar Excel ---------- */
+const ORIGEN_FIX={"electrico":"Eléctrico","mecanico":"Mecánico","operacional":"Operacional","externo":"Externo","propio del proceso":"Propio del proceso"};
+function normOrigen(o){ const k=sinTilde(o); if(ORIGEN_FIX[k]) return ORIGEN_FIX[k]; const ex=(M?origenes():[]).find(x=>sinTilde(x)===k); return ex||norm(o); }
+function leerMatriz(wb){
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+  let h=-1;
+  for(let i=0;i<rows.length;i++){ const r=rows[i]; const nom=r.slice(2).filter(v=>norm(v)).length; if(nom>=3 && !norm(r[1])){ h=i; break; } }
+  if(h<0) throw new Error("No encontré la fila de encabezado con los equipos (debe tener los nombres desde la columna C y la columna B vacía).");
+  const cols=[]; rows[h].forEach((v,j)=>{ if(j>=2&&norm(v)) cols.push({j,nombre:norm(v)}); });
+  const causas=[]; let ori="";
+  for(let i=h+1;i<rows.length;i++){
+    const r=rows[i]; if(norm(r[0])) ori=normOrigen(r[0]);
+    const causa=norm(r[1]); if(!causa) continue;
+    if(!ori) throw new Error(`La causa "${causa}" (fila ${i+1}) no tiene origen en la columna A.`);
+    const ms=cols.filter(c=>/^x$/i.test(norm(r[c.j]))).map(c=>c.nombre);
+    if(!ms.length) throw new Error(`La causa "${causa}" (fila ${i+1}) no tiene ninguna "X". Márcale al menos un equipo o la columna General.`);
+    causas.push({origen:ori,causa,maquinas:ms});
+  }
+  const dup=causas.map(c=>sinTilde(c.origen+"|"+c.causa)).filter((k,i,a)=>a.indexOf(k)!==i);
+  if(dup.length) throw new Error(`Hay causas repetidas en el Excel: ${dup.slice(0,3).join(", ")}`);
+  return {maquinas:cols.map(c=>c.nombre),causas};
+}
+function compararConActual(nueva){
+  const key=c=>sinTilde(c.origen+"|"+c.causa);
+  const actual=new Map(M.causas.filter(c=>c.activa).map(c=>[key(c),c]));
+  const todas=new Map(M.causas.map(c=>[key(c),c]));
+  const nombresMaq=id=>sinTilde(maqPorId(id)?.nombre);
+  const nuevas=[],cambios=[],reactiv=[];
+  nueva.causas.forEach(c=>{
+    const k=key(c), a=todas.get(k);
+    if(!a) nuevas.push(c);
+    else{
+      if(!a.activa) reactiv.push(c);
+      const A=new Set(a.maquinas.map(nombresMaq)), B=new Set(c.maquinas.map(sinTilde));
+      const mas=[...B].filter(x=>!A.has(x)), menos=[...A].filter(x=>!B.has(x));
+      if(mas.length||menos.length) cambios.push({c,mas:c.maquinas.filter(n=>mas.includes(sinTilde(n))),menos:a.maquinas.map(i=>maqPorId(i)?.nombre).filter(n=>menos.includes(sinTilde(n)))});
+    }
+  });
+  const enNueva=new Set(nueva.causas.map(key));
+  const desact=[...actual.values()].filter(c=>!enNueva.has(key(c)));
+  const maqAct=new Set(M.maquinas.map(m=>sinTilde(m.nombre)));
+  const maqNuevas=nueva.maquinas.filter(n=>!maqAct.has(sinTilde(n)));
+  const enNuevaMaq=new Set(nueva.maquinas.map(sinTilde));
+  const maqQuitadas=M.maquinas.filter(m=>m.activa&&!enNuevaMaq.has(sinTilde(m.nombre))).map(m=>m.nombre);
+  return {nuevas,cambios,reactiv,desact,maqNuevas,maqQuitadas};
+}
+let pendiente=null;
+async function procesarArchivo(f){
+  $("iPreview").innerHTML=""; pendiente=null;
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+    const nueva=leerMatriz(wb); const d=compararConActual(nueva); pendiente=nueva;
+    const li=a=>a.length?`<ul>${a.join("")}</ul>`:"";
+    $("iPreview").innerHTML=`<div class="kp">
+        <div><b>${nueva.causas.length}</b><span>causas en el archivo</span></div>
+        <div class="g"><b>${d.nuevas.length}</b><span>causas nuevas</span></div>
+        <div class="a"><b>${d.cambios.length}</b><span>con cambios de equipos</span></div>
+        <div class="r"><b>${d.desact.length}</b><span>se desactivarán</span></div>
+        <div><b>${nueva.maquinas.length}</b><span>equipos (columnas)</span></div>
+      </div>
+      <div class="diff">
+        ${d.nuevas.length?`<h4>Causas nuevas</h4>`+li(d.nuevas.map(c=>`<li><b>${esc(c.causa)}</b> · ${esc(c.origen)} · ${c.maquinas.length} equipo(s)</li>`)):""}
+        ${d.reactiv.length?`<h4>Se reactivan</h4>`+li(d.reactiv.map(c=>`<li>${esc(c.causa)}</li>`)):""}
+        ${d.cambios.length?`<h4>Cambios de equipos</h4>`+li(d.cambios.map(x=>`<li><b>${esc(x.c.causa)}</b>${x.mas.length?` · <span style="color:var(--ok)">+ ${x.mas.map(esc).join(", ")}</span>`:""}${x.menos.length?` · <span style="color:#ff7482">− ${x.menos.map(esc).join(", ")}</span>`:""}</li>`)):""}
+        ${d.desact.length?`<h4>Se desactivan (no están en el Excel)</h4>`+li(d.desact.map(c=>`<li>${esc(c.causa)} · ${esc(c.origen)}${c.usos?` <span style="color:var(--ink3)">(${c.usos} detenciones ya imputadas se conservan)</span>`:""}</li>`)):""}
+        ${d.maqNuevas.length?`<h4>Equipos nuevos</h4>`+li(d.maqNuevas.map(n=>`<li>${esc(n)} <span style="color:var(--ink3)">— asígnale un punto del layout en “Máquinas y layout”</span></li>`)):""}
+        ${d.maqQuitadas.length?`<h4>Equipos que se desactivan</h4>`+li(d.maqQuitadas.map(n=>`<li>${esc(n)}</li>`)):""}
+        ${!d.nuevas.length&&!d.cambios.length&&!d.desact.length&&!d.reactiv.length&&!d.maqNuevas.length?`<div class="msg ok">El archivo es igual a la matriz vigente. No hay cambios que aplicar.</div>`:""}
+      </div>
+      <div class="foot"><button class="btn" id="iCancel">Cancelar</button><button class="btn go" id="iAplicar">Aplicar importación</button></div>`;
+    $("iCancel").onclick=()=>{$("iPreview").innerHTML="";pendiente=null;$("fArchivo").value="";};
+    $("iAplicar").onclick=aplicar;
+  }catch(e){ $("iPreview").innerHTML=`<div class="msg err">${esc(e.message)}</div>`; }
+}
+async function aplicar(){
+  if(!pendiente) return; $("iAplicar").disabled=true; $("iAplicar").textContent="Aplicando…";
+  try{
+    const r=await rpc("tm_admin_importar",{p:pendiente});
+    $("iPreview").innerHTML=`<div class="msg ok">Matriz importada: ${r.causas} causas (${r.causas_nuevas} nuevas, ${r.causas_desactivadas} desactivadas), ${r.maquinas_nuevas} equipos nuevos. Los operadores verán los cambios al abrir la ventana de asignación.</div>`;
+    pendiente=null; $("fArchivo").value=""; await cargar();
+  }catch(e){ $("iPreview").insertAdjacentHTML("beforeend",`<div class="msg err">${esc(e.message)}</div>`); $("iAplicar").disabled=false; $("iAplicar").textContent="Aplicar importación"; }
+}
+const drop=$("drop");
+drop.onclick=()=>$("fArchivo").click();
+$("fArchivo").onchange=e=>e.target.files[0]&&procesarArchivo(e.target.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over");};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");e.dataTransfer.files[0]&&procesarArchivo(e.dataTransfer.files[0]);};
+
+/* ---------- descargar matriz ---------- */
+$("bDescargar").onclick=()=>{
+  const maqs=M.maquinas.filter(m=>m.activa).sort((a,b)=>(a.general-b.general)||(a.orden-b.orden));
+  const aoa=[[],["MATRIZ DE CAUSAS DE TIEMPOS MUERTOS"],[],[],["","",...maqs.map(m=>m.nombre)]];
+  M.causas.filter(c=>c.activa).forEach(c=>aoa.push([c.origen,c.causa,...maqs.map(m=>c.maquinas.includes(m.id)?"X":"")]));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"]=[{wch:18},{wch:42},...maqs.map(()=>({wch:12}))];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Hoja1");
+  XLSX.writeFile(wb,`MATRIZ_DE_CAUSAS_${new Date().toISOString().slice(0,10)}.xlsx`);
+};
+
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("ovCausa").classList.remove("show"); });
+if(ses) entrar();
+}
+</script>
+</body>
+</html>
